@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام CRM للألمنيوم والمقاولات — sales-crm-d1022</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    h1, h2, h3 { margin: 0 0 12px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+    }
+    button {
+      padding: 10px 16px; border: 0; border-radius: 10px; cursor: pointer;
+      background: var(--accent); color: #06121e; font-weight: 700;
+    }
+    button.secondary { background: #334155; color: var(--text); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.success { background: var(--accent-2); color: #06121e; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px; text-align: right; font-size: 14px; }
+    .badge { padding: 4px 8px; border-radius: 999px; font-size: 12px; background: #0ea5e933; color: #7dd3fc; }
+    .status-msg { margin-top: 10px; font-size: 13px; color: #86efac; min-height: 20px; }
+    .err-msg { color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- شاشة تسجيل الدخول -->
+    <div id="authSection" class="card" style="max-width: 440px; margin: 40px auto;">
+      <h2>تسجيل الدخول — CRM الألمنيوم والمقاولات</h2>
+      <p class="muted">استخدم بريدك الإلكتروني (بما في ذلك Gmail) وكلمة المرور.</p>
+      <div class="grid" style="grid-template-columns: 1fr;">
+        <input id="emailInput" type="email" placeholder="البريد الإلكتروني (example@gmail.com)" />
+        <input id="passwordInput" type="password" placeholder="كلمة المرور (6 أحرف فأكثر)" />
+      </div>
+      <div class="row" style="margin-top: 14px; justify-content: flex-start;">
+        <button id="loginBtn">دخول</button>
+        <button id="registerBtn" class="secondary">إنشاء حساب جديد</button>
+      </div>
+      <div id="authMsg" class="status-msg"></div>
+    </div>
+
+    <!-- التطبيق الرئيسي -->
+    <div id="appSection" class="hidden">
+      <div class="card row">
+        <div>
+          <h2 style="margin:0;">نظام CRM للألمنيوم والمقاولات</h2>
+          <div id="userEmail" class="muted"></div>
+        </div>
+        <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
+      </div>
+
+      <!-- إضافة مشروع / عرض سعر -->
+      <div class="card">
+        <h3>إضافة عميل / مشروع ألمنيوم ومقاولات</h3>
+        <div class="grid">
+          <input id="clientName" placeholder="اسم العميل / الشركة" />
+          <input id="phone" placeholder="رقم الهاتف" />
+          <input id="projectTitle" placeholder="نوع العمل (مثال: واجهات كلادينج، شبابيك مقطع 10)" />
+          <input id="areaM2" type="number" step="0.1" placeholder="المساحة (م²)" />
+          <input id="pricePerM2" type="number" step="0.1" placeholder="سعر المتر" />
+          <select id="status">
+            <option value="عرض سعر">عرض سعر</option>
+            <option value="قيد التنفيذ">قيد التنفيذ</option>
+            <option value="تركيب">تركيب</option>
+            <option value="مكتمل">مكتمل</option>
+          </select>
+        </div>
+        <div style="margin-top: 10px;">
+          <textarea id="notes" rows="2" placeholder="ملاحظات المقاسات، اللون، الإكسسوارات..."></textarea>
+        </div>
+        <div class="row" style="margin-top: 12px; justify-content: flex-start;">
+          <button id="saveProjectBtn" class="success">حفظ في السحابة</button>
+          <span id="appMsg" class="status-msg"></span>
+        </div>
+      </div>
+
+      <!-- جدول المشاريع -->
+      <div class="card">
+        <div class="row">
+          <h3>المشاريع وعروض الأسعار</h3>
+          <span id="totalValue" class="badge">الإجمالي: 0</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>العميل</th>
+                <th>المشروع</th>
+                <th>المساحة</th>
+                <th>الإجمالي</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="projectsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot,
+      deleteDoc, doc, serverTimestamp, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1p1UM2J6aARgW2alq0WcZqhXKglrCbPg",
+      authDomain: "sales-crm-d1022.firebaseapp.com",
+      projectId: "sales-crm-d1022",
+      storageBucket: "sales-crm-d1022.firebasestorage.app",
+      messagingSenderId: "195326500854",
+      appId: "1:195326500854:web:1a7cd6bcac8ba3e10b71d7",
+      measurementId: "G-SKFC03QHNM"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const authSection = document.getElementById("authSection");
+    const appSection = document.getElementById("appSection");
+    const authMsg = document.getElementById("authMsg");
+    const appMsg = document.getElementById("appMsg");
+    const projectsBody = document.getElementById("projectsBody");
+    const totalValueEl = document.getElementById("totalValue");
+
+    let unsubscribeProjects = null;
+
+    function setMsg(el, text, isErr = false) {
+      el.textContent = text;
+      el.className = isErr ? "status-msg err-msg" : "status-msg";
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        setMsg(authMsg, "");
+      } catch (e) {
+        setMsg(authMsg, "تعذر الدخول: " + e.message, true);
+      }
+    });
+
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        setMsg(authMsg, "تم إنشاء الحساب بنجاح.");
+      } catch (e) {
+        setMsg(authMsg, "تعذر إنشاء الحساب: " + e.message, true);
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (unsubscribeProjects) {
+        unsubscribeProjects();
+        unsubscribeProjects = null;
+      }
+      if (!user) {
+        authSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        return;
+      }
+      authSection.classList.add("hidden");
+      appSection.classList.remove("hidden");
+      document.getElementById("userEmail").textContent = "الحساب: " + user.email;
+
+      const q = query(
+        collection(db, "users", user.uid, "projects"),
+        orderBy("createdAt", "desc")
+      );
+
+      unsubscribeProjects = onSnapshot(q, (snap) => {
+        projectsBody.innerHTML = "";
+        let sum = 0;
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          const total = Number(d.areaM2 || 0) * Number(d.pricePerM2 || 0);
+          sum += total;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(d.clientName || "")}</strong><div class="muted">${escapeHtml(d.phone || "")}</div></td>
+            <td>${escapeHtml(d.projectTitle || "")}<div class="muted">${escapeHtml(d.notes || "")}</div></td>
+            <td>${Number(d.areaM2 || 0)} م²</td>
+            <td>${total.toLocaleString()}</td>
+            <td><span class="badge">${escapeHtml(d.status || "")}</span></td>
+            <td><button class="danger" data-id="${docSnap.id}">حذف</button></td>
+          `;
+          tr.querySelector("button").addEventListener("click", async () => {
+            await deleteDoc(doc(db, "users", user.uid, "projects", docSnap.id));
+          });
+          projectsBody.appendChild(tr);
+        });
+        totalValueEl.textContent = "الإجمالي: " + sum.toLocaleString();
+      }, (err) => {
+        setMsg(appMsg, "خطأ قراءة البيانات: " + err.message, true);
+      });
+    });
+
+    document.getElementById("saveProjectBtn").addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      const clientName = document.getElementById("clientName").value.trim();
+      const projectTitle = document.getElementById("projectTitle").value.trim();
+      if (!clientName || !projectTitle) {
+        setMsg(appMsg, "أدخل اسم العميل ونوع العمل أولاً.", true);
+        return;
+      }
+      try {
+        await addDoc(collection(db, "users", user.uid, "projects"), {
+          clientName,
+          phone: document.getElementById("phone").value.trim(),
+          projectTitle,
+          areaM2: Number(document.getElementById("areaM2").value || 0),
+          pricePerM2: Number(document.getElementById("pricePerM2").value || 0),
+          status: document.getElementById("status").value,
+          notes: document.getElementById("notes").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        ["clientName", "phone", "projectTitle", "areaM2", "pricePerM2", "notes"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+        setMsg(appMsg, "تم الحفظ في Firestore بنجاح.");
+      } catch (e) {
+        setMsg(appMsg, "فشل الحفظ: " + e.message, true);
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
+
+        
+          
